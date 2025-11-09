@@ -1,5 +1,6 @@
 # import necessary modules
 from tkinter import *
+from tkinter import ttk
 import sqlite3
 import tkinter.messagebox
 import datetime
@@ -8,7 +9,7 @@ import os
 import random
 
 # Establish connection to the database
-conn = sqlite3.connect("D:\MyCoding\Rexine Store Management\Rexine Store Management\Database\store.db")
+conn = sqlite3.connect("Database\store.db")
 c = conn.cursor()
 
 # Get the current date and format it
@@ -28,61 +29,112 @@ labels_list = []
 # Define the main application class
 class Application :
     def __init__(self, master, *args, **kwargs):
-        # Set up the main window (root) and its components
         self.master = master
-        
-        # Create left and right frames in the main window
-        self.left= Frame(master,width=720,height=780,bg="white")
-        self.left.pack(side=LEFT)
+        self.master.title("REXINE STORE - Billing System")
+        self.master.geometry("1366x768+50+20")
+        self.master.config(bg="#F0F0F0") # Light gray background for the main window
 
-        self.right= Frame(master,width=646,height=780,bg="lightgrey") #width --> 1366 - 720 = 646
-        self.right.pack(side=RIGHT)
+        # Configure grid weights for responsiveness
+        self.master.grid_rowconfigure(0, weight=1)
+        self.master.grid_columnconfigure(0, weight=1)
+        self.master.grid_columnconfigure(1, weight=1)
 
-         # Heading label for the store name
-        self.heading = Label(self.left, text="REXINE STORE",font=("Times New Roman",40,"bold"), bg="white",fg="black" )
-        self.heading.place(x=0,y=0)
+        # Left Frame (Product Selection/Input)
+        self.left = Frame(master, bg="white", bd=2, relief=GROOVE)
+        self.left.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
+        self.left.grid_rowconfigure(0, weight=0) # Heading
+        self.left.grid_rowconfigure(1, weight=0) # Product ID input
+        self.left.grid_rowconfigure(2, weight=0) # Search button
+        self.left.grid_rowconfigure(3, weight=1) # Product List Table
+        self.left.grid_rowconfigure(4, weight=0) # Product details
+        self.left.grid_rowconfigure(5, weight=0) # Quantity/Discount
+        self.left.grid_rowconfigure(6, weight=0) # Add to cart
+        self.left.grid_rowconfigure(7, weight=0) # Given Amount
+        self.left.grid_rowconfigure(8, weight=0) # Calculate Change
+        self.left.grid_rowconfigure(9, weight=0) # Generate Bill
+        self.left.grid_columnconfigure(0, weight=1)
+        self.left.grid_columnconfigure(1, weight=1)
 
-        # Label to display the current date
-        self.date_l = Label(self.right, text="Today's Date: " +str(formatted_date), font=("arial 16 bold"), bg='lightgrey',fg='black')
-        self.date_l.place(x=0,y=0)
 
-        # Labels for the table headers in the invoice section
-        self.tproduct_name = Label(self.right,text="Product Name",font=('arial 18 bold'), bg='lightgrey',fg='black')
-        self.tproduct_name.place(x=0,y=60)
+        self.heading = Label(self.left, text="REXINE STORE", font=("Times New Roman", 30, "bold"), bg="#3F51B5", fg="white", pady=10)
+        self.heading.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
 
-        self.tquantity = Label(self.right,text="Quantity",font=('arial 18 bold'), bg='lightgrey',fg='black')
-        self.tquantity.place(x=300,y=60)
-
-        self.tamount = Label(self.right,text="Amount",font=('arial 18 bold'), bg='lightgrey',fg='black')
-        self.tamount.place(x=500,y=60)
-
-        # Label and entry field for entering the product ID
-        self.enterid = Label(self.left,text="Enter Product's ID", font=('arial 17 bold'),bg='white')
-        self.enterid.place(x=0,y=80)
-
-        self.enteride = Entry(self.left, width=25,font=('arial 18 bold'), bg='lightgrey')
-        self.enteride.place(x=210, y=80)
+        # Product ID Input
+        self.enterid_label = Label(self.left, text="Enter Product's ID:", font=('arial 14 bold'), bg='white')
+        self.enterid_label.grid(row=1, column=0, sticky="w", padx=10, pady=5)
+        self.enteride = Entry(self.left, width=20, font=('arial 14'), bg='#E0E0E0', bd=2, relief=FLAT)
+        self.enteride.grid(row=1, column=1, sticky="ew", padx=10, pady=5)
         self.enteride.focus()
 
-        # Search button to trigger the product search
-        self.search_btn = Button(self.left, text='Search',font=("Arial",12,"bold"), width=22, height=2,bg='black',fg="white", command=self.ajax,bd=4,relief=RIDGE)
-        self.search_btn.place(x=370,y=120)
+        self.search_btn = Button(self.left, text='Search', font=("Arial", 10, "bold"), bg='#4CAF50', fg="white", command=self.ajax, bd=2, relief=RAISED)
+        self.search_btn.grid(row=2, column=1, sticky="e", padx=10, pady=5)
+
+        # Product List Table
+        product_frame = Frame(self.left, bd=2, relief=SUNKEN, bg="white")
+        product_frame.grid(row=3, column=0, columnspan=2, sticky="nsew", padx=10, pady=10)
+
+        scrolly = Scrollbar(product_frame, orient=VERTICAL)
+        scrollx = Scrollbar(product_frame, orient=HORIZONTAL)
+
+        self.product_list_table = ttk.Treeview(product_frame, columns=("id", "name", "price", "qty"), yscrollcommand=scrolly.set, xscrollcommand=scrollx.set)
+        scrolly.pack(side=RIGHT, fill=Y)
+        scrollx.pack(side=BOTTOM, fill=X)
+        scrolly.config(command=self.product_list_table.yview)
+        scrollx.config(command=self.product_list_table.xview)
+
+        self.product_list_table.heading("id", text="ID")
+        self.product_list_table.heading("name", text="Product Name")
+        self.product_list_table.heading("price", text="Price")
+        self.product_list_table.heading("qty", text="Quantity")
+        self.product_list_table["show"] = "headings"
+
+        self.product_list_table.column("id", width=50, anchor=CENTER)
+        self.product_list_table.column("name", width=200, anchor=W)
+        self.product_list_table.column("price", width=100, anchor=E)
+        self.product_list_table.column("qty", width=100, anchor=CENTER)
+        self.product_list_table.pack(fill=BOTH, expand=1)
+        self.product_list_table.bind("<ButtonRelease-1>", self.get_product_from_list)
+
+        self.show_products() # Call a new method to populate the product list table
 
         # Labels for displaying product details after search
-        self.sproduct_name = Label(self.left, text="", font=('arial 27 bold'),bg='white' )
-        self.sproduct_name.place(x=0,y=220)
+        self.sproduct_name = Label(self.left, text="", font=('arial 16 bold'), bg='white', fg='#333333')
+        self.sproduct_name.grid(row=4, column=0, columnspan=2, sticky="w", padx=10, pady=5)
+        self.pprice = Label(self.left, text="", font=('arial 16 bold'), bg='white', fg='#333333')
+        self.pprice.grid(row=5, column=0, columnspan=2, sticky="w", padx=10, pady=5)
 
-        self.pprice = Label(self.left, text="", font=('arial 27 bold'),bg='white')
-        self.pprice.place(x=0,y=270)
+        # Right Frame (Invoice Display)
+        self.right = Frame(master, bg="#E8EAF6", bd=2, relief=GROOVE)
+        self.right.grid(row=0, column=1, sticky="nsew", padx=10, pady=10)
+        self.right.grid_rowconfigure(0, weight=0) # Date
+        self.right.grid_rowconfigure(1, weight=0) # Column headers
+        self.right.grid_rowconfigure(2, weight=1) # Invoice items (dynamic)
+        self.right.grid_rowconfigure(3, weight=0) # Total
+        self.right.grid_columnconfigure(0, weight=1)
+        self.right.grid_columnconfigure(1, weight=1)
+        self.right.grid_columnconfigure(2, weight=1)
+
+
+        self.date_l = Label(self.right, text="Today's Date: " + str(formatted_date), font=("arial 14 bold"), bg='#C5CAE9', fg='#333333', pady=5)
+        self.date_l.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 10))
+
+        self.tproduct_name = Label(self.right, text="Product Name", font=('arial 14 bold'), bg='#9FA8DA', fg='white', padx=5, pady=5)
+        self.tproduct_name.grid(row=1, column=0, sticky="ew")
+        self.tquantity = Label(self.right, text="Quantity", font=('arial 14 bold'), bg='#9FA8DA', fg='white', padx=5, pady=5)
+        self.tquantity.grid(row=1, column=1, sticky="ew")
+        self.tamount = Label(self.right, text="Amount", font=('arial 14 bold'), bg='#9FA8DA', fg='white', padx=5, pady=5)
+        self.tamount.grid(row=1, column=2, sticky="ew")
 
         # Label to display the total amount of the invoice
-        self.total_l = Label(self.right,text="",font=('arial 37 bold'),bg="lightgrey",fg='black')
-        self.total_l.place(x=0,y=600)
+        self.total_l = Label(self.right, text="", font=('arial 24 bold'), bg='#7986CB', fg='white', pady=10)
+        self.total_l.grid(row=20, column=0, columnspan=3, sticky="ew", pady=(10,0)) # Use a high row number for bottom placement
 
         # Display the change in a new label
-        self.c_amount = Label(self.left, font=('arial 18 bold'),fg='red',bg='white')
-        self.c_amount.place(x=0,y=600)
+        self.c_amount = Label(self.left, font=('arial 16 bold'), fg='red', bg='white')
+        self.c_amount.grid(row=8, column=0, columnspan=2, sticky="w", padx=10, pady=5)
         self.c_amount.configure(text="")
+
+        self.counter = 0 # Initialize counter for dynamic invoice items
 
 
     # Function to search for a product in the database
@@ -108,37 +160,34 @@ class Application :
             self.pprice.configure(text="Price: Rs." + str(self.get_price))
 
             # Create the quantity and discount table
-            self.quantity_l = Label(self.left, text="Enter Quantity", font=('arial 18 bold'), bg='white')
-            self.quantity_l.place(x=0,y=370)
-
-            self.quantity_e = Entry(self.left, width=25, font=('arial 18 bold'), bg='lightgrey')
-            self.quantity_e.place(x=180,y=370)
+            self.quantity_l = Label(self.left, text="Enter Quantity", font=('arial 14 bold'), bg='white')
+            self.quantity_l.grid(row=6, column=0, sticky="w", padx=10, pady=5)
+            self.quantity_e = Entry(self.left, width=20, font=('arial 14'), bg='#E0E0E0', bd=2, relief=FLAT)
+            self.quantity_e.grid(row=6, column=1, sticky="ew", padx=10, pady=5)
             self.quantity_e.focus()
 
-            self.discount_l = Label(self.left, text="Enter Discount", font=('arial 18 bold'), bg='white')
-            self.discount_l.place(x=0,y=410)
-
-            self.discount_e = Entry(self.left, width=25, font=('arial 18 bold'), bg='lightgrey')
-            self.discount_e.place(x=180,y=410)
+            self.discount_l = Label(self.left, text="Enter Discount", font=('arial 14 bold'), bg='white')
+            self.discount_l.grid(row=7, column=0, sticky="w", padx=10, pady=5)
+            self.discount_e = Entry(self.left, width=20, font=('arial 14'), bg='#E0E0E0', bd=2, relief=FLAT)
+            self.discount_e.grid(row=7, column=1, sticky="ew", padx=10, pady=5)
             self.discount_e.insert(END,0)
 
             # Button to add the product to the cart
-            self.add_to_cart_btn = Button(self.left, text='Add to Shopping cart',font=("Arial",12,"bold"), width=22, height=2,bg='black',fg="white",command=self.add_to_cart,bd=4,relief=RIDGE)
-            self.add_to_cart_btn.place(x=350,y=450)
+            self.add_to_cart_btn = Button(self.left, text='Add to Shopping cart',font=("Arial",10,"bold"), bg='#FF9800', fg="white", command=self.add_to_cart, bd=2, relief=RAISED)
+            self.add_to_cart_btn.grid(row=8, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
 
             # Input fields for the amount given by the customer and button to calculate change
-            self.change_l = Label(self.left, text='Given Amount', font=('arial 18 bold'),bg='white')
-            self.change_l.place(x=0,y=550)
+            self.change_l = Label(self.left, text='Given Amount', font=('arial 14 bold'),bg='white')
+            self.change_l.grid(row=9, column=0, sticky="w", padx=10, pady=5)
+            self.change_e = Entry(self.left, width=20, font=('arial 14'),bg='#E0E0E0', bd=2, relief=FLAT)
+            self.change_e.grid(row=9, column=1, sticky="ew", padx=10, pady=5)
 
-            self.change_e = Entry(self.left, width=25, font=('arial 18 bold'),bg='lightgrey')
-            self.change_e.place(x=190,y=550)
-
-            self.change_btn = Button(self.left, text='Calculate Change',font=("Arial",12,"bold"),width=22, height=1,bg='black',fg="white",command=self.change_func,bd=4,relief=RIDGE)
-            self.change_btn.place(x=350,y=590)
+            self.change_btn = Button(self.left, text='Calculate Change',font=("Arial",10,"bold"), bg='#2196F3', fg="white", command=self.change_func, bd=2, relief=RAISED)
+            self.change_btn.grid(row=10, column=0, columnspan=2, sticky="ew", padx=10, pady=5)
 
             # Button to generate the bill
-            self.bill_btn = Button(self.left, text='Genarate Bill', width=70, height=2,font=("Arial",12,"bold"),bg="green",fg='white',command=self.generate_bill,bd=4,relief=RIDGE)
-            self.bill_btn.place(x=0,y=640)
+            self.bill_btn = Button(self.left, text='Generate Bill', font=("Arial",12,"bold"), bg="#4CAF50", fg='white', command=self.generate_bill, bd=2, relief=RAISED)
+            self.bill_btn.grid(row=11, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
 
         else:
             # Display error message if the product is not found
@@ -178,23 +227,21 @@ class Application :
             product_id.append(self.get_id)  # Add product ID to the list
 
             # Display the added products in the invoice section
-            self.x_index = 0
-            self.y_index = 100
-            self.counter = 0
+            self.current_invoice_row = 2 # Start placing items from row 2 in the right frame
             for self.p in products_list:
-                self.tempproduct_name = Label(self.right, text=str(products_list[self.counter]),font=('arial 18 bold'),bg='lightgrey',fg='black')
-                self.tempproduct_name.place(x=0,y=self.y_index)
+                self.tempproduct_name = Label(self.right, text=str(products_list[self.counter]),font=('arial 14'),bg='#E8EAF6',fg='black')
+                self.tempproduct_name.grid(row=self.current_invoice_row, column=0, sticky="w", padx=5, pady=2)
                 labels_list.append(self.tempproduct_name)
 
-                self.tempqt = Label(self.right, text=str(product_quantity[self.counter]),font=('arial 18 bold'),bg='lightgrey',fg='black')
-                self.tempqt.place(x=300,y=self.y_index)
+                self.tempqt = Label(self.right, text=str(product_quantity[self.counter]),font=('arial 14'),bg='#E8EAF6',fg='black')
+                self.tempqt.grid(row=self.current_invoice_row, column=1, sticky="ew", padx=5, pady=2)
                 labels_list.append(self.tempqt)
 
-                self.tempprice = Label(self.right, text=str(product_price[self.counter]),font=('arial 18 bold'),bg='lightgrey',fg='black')
-                self.tempprice.place(x=500,y=self.y_index)
+                self.tempprice = Label(self.right, text=str(product_price[self.counter]),font=('arial 14'),bg='#E8EAF6',fg='black')
+                self.tempprice.grid(row=self.current_invoice_row, column=2, sticky="e", padx=5, pady=2)
                 labels_list.append(self.tempprice)
 
-                self.y_index += 40 
+                self.current_invoice_row += 1
                 self.counter += 1
 
                 # Update the total amount
@@ -238,7 +285,7 @@ class Application :
             return  # Exit the function if the cart is empty
 
         # Create a new window for displaying the bill
-        directory = "D:/Rexine Store Management/Invoice/"+str(date)+ "/"
+        directory = os.path.join(os.getcwd(), "Invoice", str(date))
         if not os.path.exists(directory):
             os.makedirs(directory)
         
@@ -254,7 +301,7 @@ class Application :
         final = company + address + phone + dt + sample + "\n" + table_header
 
         # Open a file to write mode
-        file_name = str(directory)+str(random.randrange(5000, 10000)) + ".rtf"
+        file_name = os.path.join(directory, str(random.randrange(5000, 10000)) + ".rtf")
         f = open(file_name, 'w')
         f.write(final)
         # Fill dynamics
@@ -309,10 +356,32 @@ class Application :
     
         tkinter.messagebox.showinfo("Success","Bill generated and printed successfully.")
 
+    def show_products(self):
+        # Function to retrieve and display all product records from the database
+        con = sqlite3.connect("Database\store.db")
+        cur = con.cursor()
+        try:
+            cur.execute("select id, product_name, sellPrize, stock from inventory")
+            rows = cur.fetchall()
+            self.product_list_table.delete(*self.product_list_table.get_children())
+            for row in rows:
+                self.product_list_table.insert('', END, values=row)
+        except Exception as ex:
+            tkinter.messagebox.showerror("Error", f"Error due to : {str(ex)}", parent=self.master)
+
+    def get_product_from_list(self, ev):
+        f = self.product_list_table.focus()
+        content = (self.product_list_table.item(f))
+        row = content['values']
+        self.enteride.delete(0, END)
+        self.enteride.insert(END, row[0])
+        self.ajax() # Call ajax to display product details
+
 # Initialize the main application window and run the application
 root = Tk()
 b = Application(root)
-root.geometry("1366x768+50+20")
-root.title("Bill Generate!")
+# The geometry and title are now set within the Application's __init__ method
+# root.geometry("1366x768+50+20")
+# root.title("Bill Generate!")
 
 root.mainloop() 

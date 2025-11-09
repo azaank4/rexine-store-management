@@ -99,7 +99,7 @@ class supplierClass:
 
     # Function to add a new supplier record to the database
     def add(self):
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_supid.get()=="": # Check if Supplier ID is empty
@@ -125,7 +125,7 @@ class supplierClass:
 
     def show(self):
         # Function to retrieve and display all supplier records from the database
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             cur.execute("Select * from supplier")
@@ -150,7 +150,7 @@ class supplierClass:
 
     def update(self):
         # Function to update an existing supplier record in the database
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_supid.get()=="": 
@@ -176,7 +176,7 @@ class supplierClass:
 
     def delete(self):
         # Function to delete a supplier record from the database
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_supid.get()=="": 
@@ -207,7 +207,7 @@ class supplierClass:
 
     def search(self):
         # Function to search for a supplier by Supplier ID
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_searchtxt.get()=="":

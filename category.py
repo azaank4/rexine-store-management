@@ -81,7 +81,7 @@ class categoryClass:
 
     def add(self):
         # Establish a connection to the SQLite database
-        conn = sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn = sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_cat_id.get()=="":  # Validation check for empty input
@@ -106,7 +106,7 @@ class categoryClass:
 
     def show(self):
         # Method to retrieve and display categories from the database
-        conn = sqlite3.connect("D:\Rexine Store Management\Database\store.db")        
+        conn = sqlite3.connect("Database\store.db")        
         cur=conn.cursor()
         try:
             cur.execute("Select * from category")
@@ -128,7 +128,7 @@ class categoryClass:
         
     def delete(self):
         # Method to delete the selected category from the database
-        conn = sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn = sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_cat_id.get()=="":  # Validation check for empty selection

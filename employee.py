@@ -117,7 +117,7 @@ class employeeclass:
 
     # Method to add a new employee record    
     def add(self):
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_emp_id.get()=="": 
@@ -147,7 +147,7 @@ class employeeclass:
     
     # Method to display employee data in the table
     def show(self):
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             cur.execute("Select * from employee")
@@ -177,7 +177,7 @@ class employeeclass:
 
     # Method to update employee data
     def update(self):
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_emp_id.get()=="": 
@@ -206,7 +206,7 @@ class employeeclass:
 
     # Method to delete employee data
     def delete(self):
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_emp_id.get()=="": 
@@ -243,7 +243,7 @@ class employeeclass:
         self.show()
 
     def search(self):
-        conn=sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             if self.var_searchby.get()=="Select":

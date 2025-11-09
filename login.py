@@ -47,7 +47,7 @@ class Login_System:
 
     # Function to handle the login process
     def login(self):
-        conn=sqlite3.connect("D:\MyCoding\Rexine Store Management\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect(r"Database\store.db")
         cur=conn.cursor()
         try:
             # Check if either the Employee ID or Password fields are empty
@@ -75,7 +75,7 @@ class Login_System:
 
     # Function to handle the sign-up process for new users
     def sign_up(self):
-        conn=sqlite3.connect("D:\MyCoding\Rexine Store Management\Rexine Store Management\Database\store.db")
+        conn=sqlite3.connect(r"Database\store.db")
         cur=conn.cursor()
         try:
             # Create a new window for the Sign-Up form

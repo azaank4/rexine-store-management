@@ -6,7 +6,7 @@ from tkinter import ttk,messagebox
 from PIL import Image,ImageTk  # for image (Python Imaging Library)
 
 # Establishing a connection to the SQLite database
-conn = sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+conn = sqlite3.connect("Database\store.db")
 c = conn.cursor()
 
 # Executing an SQL query to fetch the maximum ID from the inventory table
@@ -92,7 +92,7 @@ class Database:
         self.btn_add = Button(master,text="Add to Database",font=("Arial",10,"bold"),width=30,height=3,bg="#008000",fg="#FFFFFF",bd=3,command=self.get_items,relief=RIDGE)
         self.btn_add.place(x=550,y=520,width=150,height=50)
 
-        image_path = (r"D:\Rexine Store Management\Icons\clear3.png")
+        image_path = (r"Icons\clear3.png")
         clear_symbol = Image.open(image_path)
         clear_symbol = clear_symbol.resize((30, 30), Image.Resampling.LANCZOS)
         self.clear_symbol_tk = ImageTk.PhotoImage(clear_symbol)

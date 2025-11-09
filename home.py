@@ -25,7 +25,7 @@ class homepage:
         self.heading = Label(text="RUBY FASHION", font=("Comic Sans MS", 40, "bold"),anchor="w",fg="#FFFFFF", bg="#000000")
         self.heading.place(x=0, y=0, relwidth=1,height=70)
 
-        image_path = r"D:\Rexine Store Management\Icons\logout4.png"
+        image_path = r"Icons\logout4.png"
         logout_symbol = Image.open(image_path)
         logout_symbol = logout_symbol.resize((35,35), Image.Resampling.LANCZOS)
         self.logout_symbol_tk = ImageTk.PhotoImage(logout_symbol)
@@ -39,7 +39,7 @@ class homepage:
         self.lbl_clock.place(x=0, y=70, relwidth=1,height=30)
 
         # Left menu for navigation to different sections
-        self.menulogo = Image.open("D:\MyCoding\Rexine Store Management\Rexine Store Management\Photos\OIG3.jpg")
+        self.menulogo = Image.open("Photos\OIG3.jpg")
         self.menulogo = self.menulogo.resize((220,130),Image.LANCZOS)
         self.menulogo=ImageTk.PhotoImage(self.menulogo)
 
@@ -81,7 +81,7 @@ class homepage:
     
     def update_content(self):
         # Connect to the database to fetch data for employee, supplier, category, and product statistics
-        conn = sqlite3.connect("D:\Rexine Store Management\Database\store.db")
+        conn = sqlite3.connect("Database\store.db")
         cur=conn.cursor()
         try:
             # Fetch and update the employee coun
